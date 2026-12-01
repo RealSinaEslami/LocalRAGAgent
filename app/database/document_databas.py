@@ -1,6 +1,7 @@
 from datetime import datetime
 from sqlalchemy import Column, String, Integer, DateTime, create_engine
 from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
 
 Base = declarative_base()
 
@@ -17,3 +18,14 @@ engine = create_engine("sqlite:///documents.db")
 
 # Create tables in the database (if they don’t exist)
 Base.metadata.create_all(engine)
+
+# Make connection to database through session
+Session = sessionmaker(bind=engine)
+
+# Connect database in 'POST/documents'
+def get_db():
+    db = Session()
+    try:
+        yield db
+    finally:
+        db.close()
