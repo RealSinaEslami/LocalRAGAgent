@@ -1,8 +1,8 @@
 from fastapi import APIRouter, status, Depends
 from sqlalchemy.orm import Session
 
-from schemas.document_schema import DocumentCreate
-from database.document_databas import Documents, get_db
+from app.schemas.document_schema import DocumentCreate
+from app.database.document_databas import Documents, get_db
 
 doc_router = APIRouter(prefix="/documents", tags=["documents"])
 
