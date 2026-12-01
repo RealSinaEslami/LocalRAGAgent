@@ -32,3 +32,22 @@ def create_document(document: DocumentCreate, db: Session = Depends(get_db)):
         )
 
     return {"id": doc_id}
+
+@doc_router.get("/get_doc/{doc_id}")
+def load_document(doc_id: int, db: Session = Depends(get_db)):
+    old_doc = db.get(Documents, doc_id)
+
+    if old_doc is None:
+        raise HTTPException(
+            status_code = status.HTTP_404_NOT_FOUND,
+            detail = "Document not found."
+        )
+    return(
+        {
+            "id": old_doc.id,
+            "title": old_doc.title,
+            "content": old_doc.content,
+            "summary": old_doc.summary,
+            "date": old_doc.date.strftime("%Y/%m/%d - %H:%M"),
+        }
+    )
