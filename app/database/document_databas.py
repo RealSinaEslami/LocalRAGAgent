@@ -10,7 +10,7 @@ class Documents(Base):
     title = Column(String(length=128), nullable=False)
     content = Column(String(length=4096), nullable=False)
     summary = Column(String(length=512), nullable=True)
-    date = Column(DateTime, default=datetime.now().strftime("%Y-%m-%d %H:%M"))
+    date = Column(DateTime, default=datetime.now)
 
 # Create a SQLite database engine (file named 'documents.db')
 engine = create_engine("sqlite:///documents.db")
