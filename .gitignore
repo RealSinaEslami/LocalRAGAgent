@@ -3,3 +3,4 @@ venv
 *__pycache__
 versions
 documents.db
+app/services/weights
