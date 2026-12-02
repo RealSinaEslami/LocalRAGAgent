@@ -51,3 +51,24 @@ def load_document(doc_id: int, db: Session = Depends(get_db)):
             "date": old_doc.date.strftime("%Y/%m/%d - %H:%M"),
         }
     )
+
+@doc_router.delete("/delete_doc/{doc_id}")
+def delete_document(doc_id: int, db: Session = Depends(get_db)):
+    try:
+        del_doc = db.get(Documents, doc_id)
+
+        if del_doc is None:
+            raise HTTPException(
+                status_code = status.HTTP_404_NOT_FOUND,
+                detail = "Document not found."
+            )
+
+        db.delete(del_doc)
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Failed to delete document.", doc_id)
+        raise HTTPException(
+            status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail = "Could not delete the document"
+        )
