@@ -72,3 +72,29 @@ def delete_document(doc_id: int, db: Session = Depends(get_db)):
             status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail = "Could not delete the document"
         )
+
+@doc_router.put("/update_doc/{doc_id}")
+def update_doument(doc_id: int, document: DocumentCreate, db: Session = Depends(get_db)):
+    try:
+        upd_doc = db.get(Documents, doc_id)
+
+        if upd_doc is None:
+            raise HTTPException(
+                status_code = status.HTTP_404_NOT_FOUND,
+                detail = "Document not found."
+            )
+
+        upd_doc.title = document.title
+        upd_doc.content = document.content
+        upd_doc.summary = document.summary
+
+        db.commit()
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Failed to update document", doc_id)
+        raise HTTPException(
+            status_code = status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail = "Could not update the document."
+        )
+
+    return({"id": doc_id})
