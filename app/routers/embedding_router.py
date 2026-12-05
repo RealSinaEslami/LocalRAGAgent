@@ -60,3 +60,24 @@ def delete_embedding(doc_id: int, db: Session = Depends(get_db)):
 
     delete_document_vector(doc_id)
     return({"doc_id": doc_id, "detail": "Embedding vector deleted successfuly."})
+
+@emb_router.put("/update_embedding/{doc_id}")
+def update_embedding(doc_id: int, db: Session = Depends(get_db)):
+    doc = db.get(Documents, doc_id)
+
+    if doc is None:
+        raise HTTPException(
+            status_code = status.HTTP_404_NOT_FOUND,
+            detail = "Embedding already deleted."
+        )
+
+    if load_document_vector(doc_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Embedding not found.",
+        )
+
+    new_vector = embed_text(doc.content)
+    save_document_vector(doc_id, new_vector)
+
+    return({"doc_id": doc_id, "vector_size": len(new_vector)})
