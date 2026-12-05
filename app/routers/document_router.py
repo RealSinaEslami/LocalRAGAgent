@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.schemas.document_schema import DocumentCreate
-from app.database.document_databas import Documents, get_db
+from app.database.document_database import Documents, get_db
 
 logger = logging.getLogger(__name__)
 

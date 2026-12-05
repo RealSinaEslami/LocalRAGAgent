@@ -4,7 +4,7 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-from document_databas import Base
+from app.database.document_database import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
