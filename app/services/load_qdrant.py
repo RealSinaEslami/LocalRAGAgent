@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 
 from qdrant_client import QdrantClient
+from qdrant_client.http.models import PointIdsList
 from qdrant_client.http.models import Distance, VectorParams, PointStruct
 
 load_dotenv()
@@ -43,3 +44,10 @@ def load_document_vector(doc_id: int) -> list[float] | None:
         return(None)
 
     return(points[0].vector)
+
+def delete_document_vector(doc_id: int) -> None:
+    client.delete(
+        collection_name=COLLECTION_NAME,
+        points_selector=PointIdsList(points=[doc_id]),
+        wait=True
+    )
