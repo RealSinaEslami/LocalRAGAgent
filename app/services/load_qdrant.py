@@ -21,7 +21,7 @@ def collection_exists(vector_size: int = VECTOR_SIZE) -> None:
         return(None)
 
     client.create_collection(
-        collection_name="vector_database",
+        collection_name=COLLECTION_NAME,
         vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE)
         )
 
