@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.database.document_database import Documents, get_db
 
 from app.services.make_embedding import embed_text
-from app.services.load_qdrant import collection_exists, save_document_vector, load_document_vector
+from app.services.load_qdrant import collection_exists, save_document_vector, load_document_vector, delete_document_vector
 
 emb_router = APIRouter()
 
@@ -46,3 +46,17 @@ def get_embedding(doc_id: int, db: Session = Depends(get_db)):
         )
 
     return({"doc_id": doc_id, "vector": vector})
+
+@emb_router.delete("/delete_embedding/{doc_id}")
+def delete_embedding(doc_id: int, db: Session = Depends(get_db)):
+    doc = db.get(Documents, doc_id)
+    vector = load_document_vector(doc_id)
+
+    if doc is None or vector is None:
+        raise HTTPException(
+            status_code = status.HTTP_404_NOT_FOUND,
+            detail = "Embedding already deleted."
+        )
+
+    delete_document_vector(doc_id)
+    return({"doc_id": doc_id, "detail": "Embedding vector deleted successfuly."})
