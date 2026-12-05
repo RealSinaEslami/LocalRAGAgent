@@ -30,3 +30,16 @@ def save_document_vector(doc_id: int, vectors: list[float]) -> None:
         points=[PointStruct(id=doc_id, vector=vectors, payload={"doc_id": doc_id})],
         wait=True
     )
+
+def load_document_vector(doc_id: int) -> list[float] | None:
+    points = client.retrieve(
+        collection_name=COLLECTION_NAME,
+        ids=[doc_id],
+        with_payload=False,
+        with_vectors=True
+    )
+
+    if not points:
+        return(None)
+
+    return(points[0].vector)
