@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.database.document_database import Documents, get_db
 
 from app.services.make_embedding import embed_text
-from app.services.load_qdrant import collection_exists, save_document_vector
+from app.services.load_qdrant import collection_exists, save_document_vector, load_document_vector
 
 emb_router = APIRouter()
 
@@ -26,3 +26,23 @@ def create_embedding(doc_id: int, db: Session = Depends(get_db)):
     save_document_vector(doc_id, vector)
 
     return({"doc_id": doc_id, "vector_size": len(vector)})
+
+@emb_router.get("/get_embedding/{doc_id}")
+def get_embedding(doc_id: int, db: Session = Depends(get_db)):
+    doc = db.get(Documents, doc_id)
+
+    if doc is None:
+        raise HTTPException(
+            status_code = status.HTTP_404_NOT_FOUND,
+            detail = "Document not found."
+        )
+
+    vector = load_document_vector(doc_id)
+
+    if vector is None:
+        raise HTTPException(
+            status_code = status.HTTP_404_NOT_FOUND,
+            detail = "Embedding for document not found. Please make embedding first."
+        )
+
+    return({"doc_id": doc_id, "vector": vector})
