@@ -51,3 +51,13 @@ def delete_document_vector(doc_id: int) -> None:
         points_selector=PointIdsList(points=[doc_id]),
         wait=True
     )
+
+def search_vectors(vector: list[float], limit: int = 3):
+    q_points = client.query_points(
+        collection_name=COLLECTION_NAME,
+        query=vector,
+        limit=limit,
+        with_payload=False
+    ).points
+
+    return(q_points)
