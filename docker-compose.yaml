@@ -1,4 +1,19 @@
 services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8015:8015"
+    environment:
+      QDRANT_URL: "http://qdrant:6333"
+      VECTOR_SIZE: "1024"
+      EMBEDDING_MODEL_PATH: "/model-cache"
+      DATABASE_URL: "sqlite:////data/documents.db"
+    volumes:
+      - sqlite_data:/data
+      - model_cache:/model_cache
+    depends_on:
+      - qdrant
+
   qdrant:
     container_name: LocalRAGAgent
     image: qdrant/qdrant:latest
@@ -8,4 +23,6 @@ services:
       - qdrant_storage:/qdrant/storage
 
 volumes:
+  sqlite_data:
+  model_cache:
   qdrant_storage:
