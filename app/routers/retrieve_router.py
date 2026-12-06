@@ -11,7 +11,8 @@ ret_router = APIRouter()
 @ret_router.post("/search_docs/", response_model=list[RetrievedDocumentInfo])
 def search_docs(request: RetrieveDocument, db: Session = Depends(get_db)) -> list[RetrievedDocumentInfo]:
     query_vector = embed_text(request.input_text)
-    points = search_vectors(query_vector)
+    num_docs = request.limit
+    points = search_vectors(query_vector, limit=num_docs)
 
     results = []
     for point in points:
