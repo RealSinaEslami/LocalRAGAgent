@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Local RAG · جست‌وجوی اسناد</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">رفتن به محتوا</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Local RAG، صفحه اصلی"><span class="brand-icon" aria-hidden="true">⌘</span><strong dir="ltr">Local RAG</strong></a>
+      <a class="docs-link" href="/docs">مستندات API <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <div class="hero">
+      <div class="hero-content">
+        <h1>جست‌وجوی معنایی اسناد</h1>
+        <p>سؤالت رو بنویس تا نزدیک‌ترین سندها از مجموعه‌ات پیدا بشن.</p>
+      </div>
+      <div class="orbit" aria-hidden="true"><span></span><i></i><b></b></div>
+    </div>
+
+    <nav class="tabs" aria-label="بخش‌های برنامه">
+      <button type="button" class="tab" data-section="search" aria-current="true">جست‌وجو</button>
+      <button type="button" class="tab" data-section="create">ثبت سند</button>
+      <button type="button" class="tab" data-section="manage">مدیریت سند</button>
+    </nav>
+
+    <section id="search" class="panel" aria-labelledby="search-title">
+      <h2 id="search-title">جست‌وجو در اسناد</h2>
+      <form id="search-form">
+        <label for="query">متن جست‌وجو</label>
+        <textarea id="query" name="query" required maxlength="4096" rows="3" placeholder="مثلاً SQLite داده‌ها را کجا ذخیره می‌کند؟"></textarea>
+        <div class="actions">
+          <button type="submit" class="primary">جست‌وجو <span aria-hidden="true">←</span></button>
+          <div class="inline-field">
+            <label for="limit">تعداد نتایج</label>
+            <select id="limit" name="limit">
+              <option value="3">۳</option><option value="5">۵</option><option value="10">۱۰</option>
+            </select>
+          </div>
+        </div>
+      </form>
+      <p class="status" id="search-status" role="status" hidden></p>
+      <div id="results" class="results" hidden>
+        <h3 id="results-title">نتایج جست‌وجو</h3>
+        <ul id="results-list" aria-labelledby="results-title"></ul>
+      </div>
+    </section>
+
+    <section id="create" class="panel" aria-labelledby="create-title" hidden>
+      <h2 id="create-title">ثبت سند جدید</h2>
+      <form id="create-form">
+        <label for="create-name">عنوان</label>
+        <input id="create-name" name="title" maxlength="128" required dir="auto">
+        <label for="create-content">محتوا</label>
+        <textarea id="create-content" name="content" maxlength="4096" rows="6" required dir="auto"></textarea>
+        <label for="create-summary">خلاصه <span class="muted">(اختیاری)</span></label>
+        <textarea id="create-summary" name="summary" maxlength="512" rows="2" dir="auto"></textarea>
+        <label class="checkbox"><input type="checkbox" name="index" checked> بعد از ثبت، بردار سند برای جست‌وجو ساخته بشه</label>
+        <button type="submit" class="primary">ثبت سند</button>
+      </form>
+      <p class="status" id="create-status" role="status" hidden></p>
+      <button type="button" id="open-created" class="secondary" hidden>باز کردن سند ثبت‌شده</button>
+    </section>
+
+    <section id="manage" class="panel" aria-labelledby="manage-title" hidden>
+      <h2 id="manage-title">مدیریت سند</h2>
+      <form id="lookup-form">
+        <label for="doc-id">شناسهٔ سند</label>
+        <div class="lookup">
+          <input id="doc-id" name="docId" type="number" min="1" step="1" required dir="ltr">
+          <button type="submit" class="primary">باز کردن سند</button>
+        </div>
+      </form>
+      <p class="status" id="manage-status" role="status" hidden></p>
+      <div id="document-editor" class="editor" hidden>
+        <p id="doc-meta" class="muted"></p>
+        <form id="edit-form">
+          <label for="edit-title">عنوان</label>
+          <input id="edit-title" name="title" maxlength="128" required dir="auto">
+          <label for="edit-content">محتوا</label>
+          <textarea id="edit-content" name="content" maxlength="4096" rows="6" required dir="auto"></textarea>
+          <label for="edit-summary">خلاصه <span class="muted">(اختیاری)</span></label>
+          <textarea id="edit-summary" name="summary" maxlength="512" rows="2" dir="auto"></textarea>
+          <div class="actions">
+            <button type="submit" class="primary">ذخیرهٔ تغییرات</button>
+            <button type="button" id="reindex" class="secondary">ساخت یا به‌روزرسانی بردار</button>
+            <button type="button" id="delete-doc" class="danger">حذف سند</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form method="dialog">
+      <h2 id="delete-title">سند حذف بشه؟</h2>
+      <p>بعد از حذف، متن سند از SQLite قابل بازیابی نیست.</p>
+      <div class="actions">
+        <button value="cancel" class="secondary" autofocus>انصراف</button>
+        <button value="confirm" class="danger">حذف سند</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
